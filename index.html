@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CipherTrace — Blockchain Intelligence & Crypto Recovery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#050E1F;--navy-mid:#0A1A35;--navy-card:#0D2040;
+  --teal:#00D4FF;--teal-dim:rgba(0,212,255,0.12);
+  --gold:#FFB547;--white:#F0F4FF;--muted:#6B82A8;--success:#00E896;
+  --glass:rgba(255,255,255,0.04);--glass-border:rgba(255,255,255,0.09);
+  --lb:#F5F8FF;--lc:#FFFFFF;--lbr:#E2E8F0;--lt:#1A2540;--lm:#64748B;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--navy);color:var(--white);overflow-x:hidden;line-height:1.6}
+h1,h2,h3,h4,h5{font-family:'Space Grotesk',sans-serif;line-height:1.15}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:16px 48px;display:flex;align-items:center;justify-content:space-between;background:rgba(5,14,31,0.92);backdrop-filter:blur(18px);border-bottom:1px solid var(--glass-border)}
+.nav-logo{font-family:'Space Grotesk',sans-serif;font-size:1.25rem;font-weight:700;color:var(--white);display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--teal),#006EFF);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.nav-links{display:flex;align-items:center;gap:32px;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:0.875rem;font-weight:500;transition:color .2s}
+.nav-links a:hover{color:var(--white)}
+.nav-cta{background:linear-gradient(135deg,var(--teal),#006EFF)!important;color:var(--navy)!important;padding:9px 22px;border-radius:8px;font-weight:600!important;cursor:pointer;border:none;font-family:'Space Grotesk',sans-serif;font-size:0.875rem}
+
+/* BUTTONS */
+.btn-primary{background:linear-gradient(135deg,var(--teal),#006EFF);color:var(--navy);padding:14px 30px;border-radius:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.93rem;display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:none;transition:transform .2s,box-shadow .2s;box-shadow:0 8px 28px rgba(0,212,255,0.25);text-decoration:none}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(0,212,255,0.38)}
+.btn-secondary{background:var(--glass);border:1px solid var(--glass-border);color:var(--white);padding:14px 30px;border-radius:10px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.93rem;display:inline-flex;align-items:center;gap:8px;cursor:pointer;transition:background .2s,border-color .2s;backdrop-filter:blur(8px);text-decoration:none}
+.btn-secondary:hover{background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.22)}
+
+/* HERO */
+#hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;padding:130px 48px 90px}
+#hero-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.45}
+.hero-gradient{position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 62% 42%,rgba(0,212,255,0.08) 0%,transparent 70%),radial-gradient(ellipse 50% 40% at 18% 80%,rgba(0,110,255,0.06) 0%,transparent 60%)}
+.hero-content{position:relative;z-index:2;max-width:660px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--teal-dim);border:1px solid rgba(0,212,255,0.28);padding:6px 16px;border-radius:100px;font-size:0.78rem;font-weight:600;color:var(--teal);letter-spacing:.05em;text-transform:uppercase;margin-bottom:26px}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.45)}}
+.hero-headline{font-size:clamp(2.6rem,5vw,4rem);font-weight:700;color:var(--white);margin-bottom:22px;letter-spacing:-.025em}
+.hero-headline em{font-style:normal;background:linear-gradient(90deg,var(--teal),#006EFF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:1.05rem;color:var(--muted);max-width:520px;margin-bottom:38px;line-height:1.78}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:52px}
+.hero-trust{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.trust-item{display:flex;align-items:center;gap:7px;font-size:0.8rem;color:var(--muted)}
+.trust-item .icon{color:var(--success)}
+.trust-div{width:1px;height:18px;background:var(--glass-border)}
+.hero-panel{position:absolute;right:60px;top:50%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;gap:14px;width:290px}
+.live-card{background:rgba(10,26,53,0.85);border:1px solid var(--glass-border);border-radius:14px;padding:15px 18px;backdrop-filter:blur(22px);animation:floatIn .6s ease forwards;opacity:0}
+.live-card:nth-child(1){animation-delay:.3s}.live-card:nth-child(2){animation-delay:.6s}.live-card:nth-child(3){animation-delay:.9s}
+@keyframes floatIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:translateX(0)}}
+.live-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.live-label{display:flex;align-items:center;gap:6px;font-size:0.7rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--success);animation:pulse 1.5s infinite}
+.live-badge{font-size:0.66rem;font-weight:700;padding:2px 8px;border-radius:4px;letter-spacing:.04em}
+.badge-active{background:rgba(0,232,150,0.15);color:var(--success)}
+.badge-live{background:rgba(255,71,71,0.15);color:#FF6B6B}
+.live-amount{font-family:'Space Grotesk',sans-serif;font-size:1.45rem;font-weight:700;color:var(--white)}
+.live-desc{font-size:0.76rem;color:var(--muted);margin-top:2px}
+.live-type{display:inline-block;margin-top:7px;background:var(--teal-dim);color:var(--teal);font-size:0.68rem;font-weight:600;padding:3px 10px;border-radius:4px}
+
+/* STATS */
+.stats-bar{background:var(--navy-mid);border-top:1px solid var(--glass-border);border-bottom:1px solid var(--glass-border);padding:0 48px;display:grid;grid-template-columns:repeat(4,1fr)}
+.stat-item{text-align:center;padding:36px 20px;border-right:1px solid var(--glass-border)}
+.stat-item:last-child{border-right:none}
+.stat-value{font-family:'Space Grotesk',sans-serif;font-size:2.5rem;font-weight:700;background:linear-gradient(135deg,var(--teal),#006EFF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:block}
+.stat-label{font-size:0.82rem;color:var(--muted);margin-top:4px}
+.stat-sub{font-size:0.7rem;color:var(--success);margin-top:3px;font-weight:600}
+
+/* COMMON SECTION */
+section{padding:96px 48px}
+.eyebrow{font-size:0.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--teal);margin-bottom:13px}
+.sec-title{font-size:clamp(1.9rem,3.2vw,2.7rem);font-weight:700;letter-spacing:-.022em;margin-bottom:16px}
+.sec-sub{font-size:0.97rem;color:var(--muted);max-width:540px;line-height:1.78}
+.sec-hdr{margin-bottom:56px}
+
+/* WHITE SECTIONS */
+.ws{background:var(--lc)!important;color:var(--lt)!important}
+.ws .eyebrow{color:#0099BB}
+.ws .sec-title{color:var(--lt)}
+.ws .sec-sub{color:var(--lm)}
+
+/* HOW IT WORKS */
+.process-grid{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--lbr);border-radius:18px;overflow:hidden}
+.process-step{background:var(--lc);padding:40px 32px;border-right:1px solid var(--lbr);transition:background .3s}
+.process-step:last-child{border-right:none}
+.process-step:hover{background:#F0F7FF}
+.step-num{font-family:'Space Grotesk',sans-serif;font-size:3.8rem;font-weight:700;color:rgba(0,150,200,0.09);line-height:1;margin-bottom:18px;user-select:none}
+.step-icon{width:48px;height:48px;border-radius:12px;background:rgba(0,150,200,0.1);border:1px solid rgba(0,212,255,0.18);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:18px}
+.step-title{font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:600;margin-bottom:10px;color:var(--lt)}
+.step-desc{font-size:0.86rem;line-height:1.72;color:var(--lm)}
+
+/* SERVICES */
+.services-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.svc-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:16px;padding:34px;transition:border-color .3s,transform .3s;position:relative;overflow:hidden}
+.svc-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--teal),#006EFF);opacity:0;transition:opacity .3s}
+.svc-card:hover{border-color:rgba(0,212,255,0.3);transform:translateY(-4px)}
+.svc-card:hover::before{opacity:1}
+.svc-icon{width:50px;height:50px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:23px;margin-bottom:18px}
+.svc-card.featured{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.svc-title{font-family:'Space Grotesk',sans-serif;font-size:1.15rem;font-weight:600;margin-bottom:9px}
+.svc-desc{font-size:0.865rem;color:var(--muted);line-height:1.72;margin-bottom:18px}
+.svc-tag{display:inline-block;background:var(--teal-dim);color:var(--teal);font-size:0.7rem;font-weight:600;padding:4px 12px;border-radius:4px;text-transform:uppercase;letter-spacing:.05em}
+.svc-metrics{display:flex;gap:28px}
+.svc-mv{font-family:'Space Grotesk',sans-serif;font-size:1.75rem;font-weight:700;background:linear-gradient(135deg,var(--teal),#006EFF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.svc-ml{font-size:0.76rem;color:var(--muted)}
+
+/* STORIES */
+.stories-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.story-card{background:var(--lc);border:1px solid var(--lbr);border-radius:16px;overflow:hidden;transition:transform .3s,box-shadow .3s}
+.story-card:hover{transform:translateY(-5px);box-shadow:0 14px 44px rgba(0,0,0,0.09)}
+.story-header{padding:18px 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--lbr)}
+.story-type{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:4px 11px;border-radius:4px}
+.stype-r{background:rgba(224,82,82,0.1);color:#C23B3B}
+.stype-i{background:rgba(176,125,32,0.12);color:#8A6010}
+.stype-e{background:rgba(0,150,200,0.1);color:#0077AA}
+.story-recovered{font-family:'Space Grotesk',sans-serif;font-size:1.2rem;font-weight:700;color:#059669}
+.story-body{padding:18px 22px 22px}
+.story-title{font-family:'Space Grotesk',sans-serif;font-size:0.97rem;font-weight:600;margin-bottom:7px;color:var(--lt)}
+.story-desc{font-size:0.81rem;color:var(--lm);line-height:1.65}
+.story-footer{padding:13px 22px;border-top:1px solid var(--lbr);display:flex;align-items:center;gap:7px;font-size:0.76rem;color:var(--lm)}
+
+/* TESTIMONIALS */
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.testi-card{background:var(--lc);border:1px solid var(--lbr);border-radius:16px;padding:30px;transition:box-shadow .3s}
+.testi-card:hover{box-shadow:0 8px 30px rgba(0,0,0,0.08)}
+.testi-stars{color:var(--gold);font-size:13px;margin-bottom:14px;letter-spacing:2px}
+.testi-text{font-size:0.88rem;color:var(--lm);line-height:1.77;margin-bottom:22px;font-style:italic}
+.testi-author{display:flex;align-items:center;gap:11px}
+.testi-av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--teal),#006EFF);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.85rem;color:var(--navy);flex-shrink:0}
+.testi-name{font-size:0.86rem;font-weight:600;color:var(--lt)}
+.testi-meta{font-size:0.73rem;color:var(--lm);margin-top:2px}
+.testi-amt{margin-left:auto;background:rgba(5,150,105,0.1);color:#059669;font-size:0.73rem;font-weight:700;padding:4px 10px;border-radius:6px}
+
+/* TRUST PILLARS */
+.trust-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.trust-card{background:var(--lc);border:1px solid var(--lbr);border-radius:14px;padding:26px 22px;text-align:center;transition:border-color .3s,box-shadow .3s}
+.trust-card:hover{border-color:#00D4FF;box-shadow:0 4px 18px rgba(0,212,255,0.09)}
+.trust-icon{font-size:1.9rem;margin-bottom:13px}
+.trust-title{font-family:'Space Grotesk',sans-serif;font-size:0.92rem;font-weight:600;margin-bottom:7px;color:var(--lt)}
+.trust-text{font-size:0.79rem;color:var(--lm);line-height:1.6}
+
+/* CTA */
+#cta{background:linear-gradient(135deg,#031428 0%,#0A1A35 50%,#031428 100%);position:relative;overflow:hidden;text-align:center}
+#cta::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(0,212,255,0.07) 0%,transparent 70%)}
+.cta-content{position:relative;z-index:1;max-width:680px;margin:0 auto}
+.cta-title{font-size:clamp(2rem,3.8vw,3rem);font-weight:700;letter-spacing:-.022em;margin-bottom:16px}
+.cta-sub{font-size:1rem;color:var(--muted);margin-bottom:38px;line-height:1.72}
+.cta-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:30px}
+.cta-note{font-size:0.8rem;color:var(--muted)}
+.cta-note span{color:var(--success)}
+
+/* FOOTER */
+footer{background:#020A15;border-top:1px solid var(--glass-border);padding:56px 48px 30px}
+.footer-top{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:44px;margin-bottom:44px}
+.footer-brand p{font-size:0.86rem;color:var(--muted);margin-top:12px;line-height:1.72;max-width:290px}
+.footer-col h4{font-family:'Space Grotesk',sans-serif;font-size:0.83rem;font-weight:600;margin-bottom:16px;color:var(--white)}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+.footer-col a{color:var(--muted);text-decoration:none;font-size:0.84rem;transition:color .2s}
+.footer-col a:hover{color:var(--white)}
+.footer-bottom{border-top:1px solid var(--glass-border);padding-top:26px;display:flex;align-items:center;justify-content:space-between;font-size:0.79rem;color:var(--muted)}
+.footer-certs{display:flex;gap:12px}
+.cert{background:var(--glass);border:1px solid var(--glass-border);padding:4px 11px;border-radius:6px;font-size:0.7rem;font-weight:600;color:var(--teal)}
+
+/* ══ MODAL ══ */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.72);backdrop-filter:blur(7px);align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:22px;width:100%;max-width:640px;max-height:92vh;overflow-y:auto;box-shadow:0 32px 80px rgba(0,0,0,0.45);animation:modalIn .35s cubic-bezier(.34,1.56,.64,1)}
+@keyframes modalIn{from{opacity:0;transform:scale(.92) translateY(22px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-head{background:linear-gradient(135deg,#050E1F,#0D2040);padding:26px 30px;border-radius:22px 22px 0 0;display:flex;align-items:flex-start;justify-content:space-between}
+.mh-left h2{font-family:'Space Grotesk',sans-serif;font-size:1.35rem;font-weight:700;color:#fff}
+.mh-left p{font-size:0.83rem;color:#6B82A8;margin-top:4px}
+.modal-x{background:rgba(255,255,255,0.1);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s}
+.modal-x:hover{background:rgba(255,255,255,0.22)}
+
+/* progress bar */
+.prog-bar{display:flex;padding:22px 30px 0;background:#fff;gap:0}
+.prog-step{flex:1;text-align:center;position:relative}
+.prog-step::after{content:'';position:absolute;top:13px;left:50%;width:100%;height:2px;background:#E2E8F0;z-index:0}
+.prog-step:last-child::after{display:none}
+.ps-c{width:26px;height:26px;border-radius:50%;background:#E2E8F0;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;color:#94A3B8;margin:0 auto 5px;position:relative;z-index:1;transition:all .3s}
+.ps-c.active{background:linear-gradient(135deg,#00D4FF,#006EFF);color:#050E1F}
+.ps-c.done{background:#059669;color:#fff}
+.ps-lbl{font-size:0.67rem;color:#94A3B8;font-weight:600}
+.ps-lbl.active{color:#00D4FF}
+
+.modal-body{padding:24px 30px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{margin-bottom:15px}
+.form-group label{display:block;font-size:0.8rem;font-weight:600;color:#1A2540;margin-bottom:5px}
+.form-group label span{color:#E05252}
+.fi,.fs,.ft{width:100%;padding:10px 13px;border:1.5px solid #E2E8F0;border-radius:9px;font-family:'Inter',sans-serif;font-size:0.86rem;color:#1A2540;background:#F7F9FC;outline:none;transition:border-color .2s,box-shadow .2s}
+.fi:focus,.fs:focus,.ft:focus{border-color:#00D4FF;box-shadow:0 0 0 3px rgba(0,212,255,0.12);background:#fff}
+.ft{resize:vertical;min-height:88px}
+.fs{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748B' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:34px}
+.amt-row{display:grid;grid-template-columns:115px 1fr;gap:12px}
+.modal-foot{padding:0 30px 26px}
+.btn-row{display:flex;gap:10px;margin-bottom:11px}
+.btn-back{flex:1;padding:13px;background:#F1F5F9;color:#64748B;border:1px solid #E2E8F0;border-radius:10px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.9rem;cursor:pointer;transition:background .2s}
+.btn-back:hover{background:#E2E8F0}
+.btn-next{flex:2;padding:13px;background:linear-gradient(135deg,#00D4FF,#006EFF);color:#050E1F;border:none;border-radius:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.95rem;cursor:pointer;transition:opacity .2s,transform .2s;box-shadow:0 6px 22px rgba(0,212,255,0.28)}
+.btn-next:hover{opacity:.9;transform:translateY(-1px)}
+.modal-disc{text-align:center;font-size:0.73rem;color:#94A3B8}
+.modal-success{display:none;text-align:center;padding:42px 32px}
+.fld-err{display:block;color:#DC2626;font-size:0.76rem;margin-top:5px;min-height:0}
+.btn-next[disabled],.btn-next:disabled{opacity:0.6;cursor:not-allowed}
+input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="true"]{border-color:#DC2626!important}
+.success-icon{font-size:3.5rem;margin-bottom:14px}
+.modal-success h3{font-family:'Space Grotesk',sans-serif;font-size:1.45rem;font-weight:700;color:#1A2540;margin-bottom:9px}
+.modal-success p{color:#64748B;font-size:0.88rem;line-height:1.72}
+.btn-done{margin-top:22px;padding:13px 30px;background:linear-gradient(135deg,#00D4FF,#006EFF);color:#050E1F;border:none;border-radius:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.95rem;cursor:pointer;width:100%}
+
+/* step hint */
+.step-hint{background:#F0FBFF;border:1px solid rgba(0,212,255,0.2);border-radius:10px;padding:12px 16px;margin-bottom:20px;font-size:0.82rem;color:#0077AA;display:flex;gap:9px;align-items:flex-start}
+.step-hint-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+
+/* ══ CHAT ══ */
+.chat-launcher{position:fixed;bottom:28px;right:28px;z-index:500;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#00D4FF,#006EFF);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 8px 28px rgba(0,212,255,0.42);transition:transform .3s,box-shadow .3s}
+.chat-launcher:hover{transform:scale(1.08);box-shadow:0 12px 36px rgba(0,212,255,0.55)}
+.chat-notif{position:absolute;top:4px;right:4px;width:14px;height:14px;background:#FF4757;border-radius:50%;border:2px solid #050E1F}
+.chat-window{position:fixed;bottom:100px;right:28px;z-index:500;width:365px;height:510px;background:#fff;border-radius:20px;box-shadow:0 22px 64px rgba(0,0,0,0.22);display:flex;flex-direction:column;overflow:hidden;transform:scale(.9) translateY(20px);opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .25s}
+.chat-window.open{transform:scale(1) translateY(0);opacity:1;pointer-events:all}
+.chat-head{background:linear-gradient(135deg,#050E1F,#0D2040);padding:15px 18px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.chat-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--teal),#006EFF);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.chat-head-info{flex:1}
+.chat-head-name{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.88rem;color:#fff}
+.chat-head-status{font-size:0.7rem;color:#00E896;display:flex;align-items:center;gap:4px}
+.chat-head-status::before{content:'';width:5px;height:5px;border-radius:50%;background:#00E896}
+.chat-x{background:rgba(255,255,255,0.12);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.chat-x:hover{background:rgba(255,255,255,0.24)}
+.chat-msgs{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:11px;background:#F7F9FC}
+.chat-msgs::-webkit-scrollbar{width:4px}
+.chat-msgs::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:2px}
+.msg{max-width:82%}
+.msg.bot{align-self:flex-start}
+.msg.user{align-self:flex-end}
+.msg-bubble{padding:10px 14px;border-radius:14px;font-size:0.84rem;line-height:1.56}
+.msg.bot .msg-bubble{background:#fff;color:#1A2540;border:1px solid #E2E8F0;border-bottom-left-radius:4px}
+.msg.user .msg-bubble{background:linear-gradient(135deg,#00D4FF,#006EFF);color:#050E1F;font-weight:500;border-bottom-right-radius:4px}
+.msg-time{font-size:0.63rem;color:#94A3B8;margin-top:3px;padding:0 4px}
+.msg.user .msg-time{text-align:right}
+.chat-quick{padding:8px 14px;display:flex;gap:7px;flex-wrap:wrap;background:#F7F9FC;border-top:1px solid #E2E8F0}
+.qbtn{background:#fff;border:1.5px solid #E2E8F0;color:#1A2540;padding:6px 12px;border-radius:20px;font-size:0.73rem;font-weight:600;cursor:pointer;transition:border-color .2s,background .2s;white-space:nowrap}
+.qbtn:hover{border-color:#00D4FF;background:#F0FBFF}
+.chat-input-row{padding:11px 13px;background:#fff;border-top:1px solid #E2E8F0;display:flex;gap:8px;align-items:center;flex-shrink:0}
+.chat-inp{flex:1;border:1.5px solid #E2E8F0;border-radius:10px;padding:9px 12px;font-family:'Inter',sans-serif;font-size:0.84rem;color:#1A2540;outline:none;transition:border-color .2s}
+.chat-inp:focus{border-color:#00D4FF}
+.chat-send{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#00D4FF,#006EFF);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:opacity .2s;flex-shrink:0}
+.chat-send:hover{opacity:.85}
+.typing-ind{display:flex;gap:4px;align-items:center;padding:10px 14px}
+.typing-dot{width:7px;height:7px;border-radius:50%;background:#CBD5E1;animation:typBounce 1.2s infinite}
+.typing-dot:nth-child(2){animation-delay:.2s}.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes typBounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+/* RESPONSIVE */
+@media(max-width:1100px){.hero-panel{display:none}.services-grid{grid-template-columns:1fr}.svc-card.featured{grid-column:1;display:block}.stories-grid{grid-template-columns:1fr 1fr}.trust-grid{grid-template-columns:1fr 1fr}.testi-grid{grid-template-columns:1fr}.footer-top{grid-template-columns:1fr 1fr}.process-grid{grid-template-columns:1fr}}
+@media(max-width:768px){nav{padding:14px 18px}.nav-links{display:none}#hero{padding:100px 20px 60px}section{padding:68px 20px}.stats-bar{grid-template-columns:1fr 1fr;padding:0 20px}.stat-item{border-right:none;border-bottom:1px solid var(--glass-border)}.stories-grid{grid-template-columns:1fr}.trust-grid{grid-template-columns:1fr 1fr}.footer-top{grid-template-columns:1fr}.footer-bottom{flex-direction:column;gap:10px;text-align:center}footer{padding:44px 18px 22px}.form-row{grid-template-columns:1fr}.modal-box{border-radius:16px}.amt-row{grid-template-columns:1fr}.chat-window{width:calc(100vw - 36px);right:18px}}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--navy)}::-webkit-scrollbar-thumb{background:#1A2E4A;border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo"><div class="logo-icon">⛓</div>CipherTrace</a>
+  <ul class="nav-links">
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#stories">Case Studies</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+    <li><button class="nav-cta" onclick="openModal()">Free Consultation</button></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-gradient"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><span class="badge-dot"></span>Trusted by 37,000+ Victims Worldwide</div>
+    <h1 class="hero-headline">We Recover <em>Stolen Crypto.</em><br>With Proof.</h1>
+    <p class="hero-sub">World-class blockchain forensics and legal coordination to trace, freeze, and recover cryptocurrency lost to fraud, scams, and unauthorized transfers — across every chain, every exchange.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="openModal()">🔍 Start Free Case Review</button>
+      <a href="#stories" class="btn-secondary">View Case Studies →</a>
+    </div>
+    <div class="hero-trust">
+      <div class="trust-item"><span class="icon">✓</span>No upfront fees</div>
+      <div class="trust-div"></div>
+      <div class="trust-item"><span class="icon">✓</span>99.8% success rate</div>
+      <div class="trust-div"></div>
+      <div class="trust-item"><span class="icon">✓</span>85+ countries served</div>
+    </div>
+  </div>
+  <div class="hero-panel">
+    <div class="live-card">
+      <div class="live-header"><div class="live-label"><span class="live-dot"></span>Live Recovery</div><div class="live-badge badge-live">ACTIVE</div></div>
+      <div class="live-amount">$2.3M</div><div class="live-desc">Romance scam — 14 wallets traced</div><span class="live-type">Romance Fraud</span>
+    </div>
+    <div class="live-card">
+      <div class="live-header"><div class="live-label"><span class="live-dot"></span>Just Closed</div><div class="live-badge badge-active">RECOVERED</div></div>
+      <div class="live-amount">£1.8M</div><div class="live-desc">Investment fraud — funds returned</div><span class="live-type">Investment Scam</span>
+    </div>
+    <div class="live-card">
+      <div class="live-header"><div class="live-label"><span class="live-dot"></span>Just Closed</div><div class="live-badge badge-active">RECOVERED</div></div>
+      <div class="live-amount">$890K</div><div class="live-desc">Pig butchering scheme — 3 exchanges</div><span class="live-type">DeFi Fraud</span>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item"><span class="stat-value">$754M+</span><div class="stat-label">Funds Recovered</div><div class="stat-sub">↑ 28% YoY</div></div>
+  <div class="stat-item"><span class="stat-value">37,000+</span><div class="stat-label">Victims Helped</div><div class="stat-sub">Across 85+ countries</div></div>
+  <div class="stat-item"><span class="stat-value">99.8%</span><div class="stat-label">Case Success Rate</div><div class="stat-sub">Industry-leading</div></div>
+  <div class="stat-item"><span class="stat-value">72hrs</span><div class="stat-label">Avg. First Trace</div><div class="stat-sub">Fastest in market</div></div>
+</div>
+
+<!-- HOW IT WORKS — WHITE -->
+<section id="how" class="ws">
+  <div class="sec-hdr">
+    <div class="eyebrow">The Process</div>
+    <h2 class="sec-title">From Loss to Recovery<br>in Three Stages</h2>
+    <p class="sec-sub">Our forensic methodology combines on-chain analytics, legal coordination, and exchange liaisons to maximize your chance of full recovery.</p>
+  </div>
+  <div class="process-grid">
+    <div class="process-step">
+      <div class="step-num">01</div>
+      <div class="step-icon">🔍</div>
+      <h3 class="step-title">Forensic Investigation</h3>
+      <p class="step-desc">Our blockchain analysts map every transaction from your wallet to final destinations — across mixers, bridges, DEXs, and CEXs. We identify real-world entities behind the theft within 72 hours.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">02</div>
+      <div class="step-icon">⚖️</div>
+      <h3 class="step-title">Legal Coordination</h3>
+      <p class="step-desc">We partner with law enforcement in 85+ countries and legal teams with freeze-order authority. Exchange cooperation agreements let us act fast before funds are cashed out.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">03</div>
+      <div class="step-icon">💰</div>
+      <h3 class="step-title">Asset Recovery</h3>
+      <p class="step-desc">Once funds are traced and frozen, our recovery specialists coordinate the repatriation of assets directly to you. We only take a fee on success — nothing until funds are back in your hands.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES — DARK -->
+<section id="services">
+  <div class="sec-hdr">
+    <div class="eyebrow">Our Services</div>
+    <h2 class="sec-title">Every Type of<br>Crypto Crime Covered</h2>
+    <p class="sec-sub">Whether you lost funds to a romance scammer, fake exchange, investment platform, or rug pull — we have specialized teams for every case type.</p>
+  </div>
+  <div class="services-grid">
+    <div class="svc-card featured">
+      <div>
+        <div class="svc-icon" style="background:rgba(0,212,255,0.1)">💔</div>
+        <h3 class="svc-title">Romance Scam Recovery</h3>
+        <p class="svc-desc">Fraudsters build emotional bonds over months before requesting crypto transfers. We specialize in unmasking the networks behind these operations and recovering funds — even across multiple jurisdictions.</p>
+        <span class="svc-tag">Most Common Case Type</span>
+      </div>
+      <div class="svc-metrics">
+        <div><div class="svc-mv">$280M+</div><div class="svc-ml">Recovered from romance scams</div></div>
+        <div><div class="svc-mv">12,400+</div><div class="svc-ml">Victims helped worldwide</div></div>
+      </div>
+    </div>
+    <div class="svc-card"><div class="svc-icon" style="background:rgba(255,181,71,0.1)">📈</div><h3 class="svc-title">Investment Fraud</h3><p class="svc-desc">Fake trading platforms, pig butchering scams, and fraudulent fund managers — we trace every cent and pursue recovery through exchange cooperation and legal channels.</p><span class="svc-tag">Investment Scam</span></div>
+    <div class="svc-card"><div class="svc-icon" style="background:rgba(0,110,255,0.1)">🏠</div><h3 class="svc-title">Estate & Inheritance Scams</h3><p class="svc-desc">Fraudsters impersonating lawyers, estate executors, or officials to steal inheritance crypto. We have recovered $38M+ in estate-related cases across 22 countries.</p><span class="svc-tag">Estate Fraud</span></div>
+    <div class="svc-card"><div class="svc-icon" style="background:rgba(0,232,150,0.1)">🔓</div><h3 class="svc-title">Exchange Hacks & Unauthorized Access</h3><p class="svc-desc">Account takeovers, SIM swap attacks, and exchange insolvency. Our technical team works with exchanges to freeze stolen assets and restore access.</p><span class="svc-tag">Security Breach</span></div>
+    <div class="svc-card"><div class="svc-icon" style="background:rgba(255,107,107,0.1)">🎭</div><h3 class="svc-title">Rug Pulls & DeFi Fraud</h3><p class="svc-desc">Fake DeFi protocols and rug pulls have cost investors billions. We trace developer wallets, identify exit points, and coordinate global recovery efforts.</p><span class="svc-tag">DeFi / Web3</span></div>
+  </div>
+</section>
+
+<!-- SUCCESS STORIES — WHITE -->
+<section id="stories" class="ws">
+  <div class="sec-hdr">
+    <div class="eyebrow">Case Studies</div>
+    <h2 class="sec-title">Real Recoveries.<br>Real People.</h2>
+    <p class="sec-sub">Every case is different. Here are some of the recoveries we've completed for clients across the globe.</p>
+  </div>
+  <div class="stories-grid">
+    <div class="story-card">
+      <div class="story-header"><span class="story-type stype-r">Romance Scam</span><span class="story-recovered">$45M Recovered</span></div>
+      <div class="story-body"><h4 class="story-title">Romance Scam Victims Saved — US Retiree Group</h4><p class="story-desc">A coordinated operation targeting retirees across three states. CipherTrace traced funds through 14 wallets and 3 exchanges, resulting in full recovery via federal freeze order.</p></div>
+      <div class="story-footer">🇺🇸 United States · 8 victims · 6 weeks</div>
+    </div>
+    <div class="story-card">
+      <div class="story-header"><span class="story-type stype-i">Investment Fraud</span><span class="story-recovered">£18M Recovered</span></div>
+      <div class="story-body"><h4 class="story-title">Fake Trading Platform — London Investors</h4><p class="story-desc">A sophisticated fake trading platform defrauded 47 UK investors. We identified the operators in Southeast Asia, secured Interpol cooperation, and recovered 96% of funds.</p></div>
+      <div class="story-footer">🇬🇧 United Kingdom · 47 victims · 11 weeks</div>
+    </div>
+    <div class="story-card">
+      <div class="story-header"><span class="story-type stype-e">Estate Scam</span><span class="story-recovered">$38M Recovered</span></div>
+      <div class="story-body"><h4 class="story-title">Inheritance Fraud Ring — Multi-Country Operation</h4><p class="story-desc">An organized ring impersonating estate lawyers stole crypto from 2,200+ victims in 22 countries. CipherTrace coordinated a joint law enforcement response and full fund recovery.</p></div>
+      <div class="story-footer">🌍 22 Countries · 2,200+ victims · 16 weeks</div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS — WHITE -->
+<section id="testimonials" class="ws">
+  <div class="sec-hdr">
+    <div class="eyebrow">Client Reviews</div>
+    <h2 class="sec-title">What Clients Say<br>After Recovery</h2>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"I lost $180,000 to a fake investment platform. CipherTrace traced everything in 4 days and had my funds back within 7 weeks. I genuinely thought I'd never see that money again."</p>
+      <div class="testi-author"><div class="testi-av">MJ</div><div><div class="testi-name">Michael J.</div><div class="testi-meta">Texas, USA · Investment Fraud</div></div><div class="testi-amt">$180K Recovered</div></div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"After 9 months in a romance scam, I was devastated — financially and emotionally. CipherTrace not only recovered my funds, they provided support throughout. Absolute professionals."</p>
+      <div class="testi-author"><div class="testi-av">SL</div><div><div class="testi-name">Sarah L.</div><div class="testi-meta">Manchester, UK · Romance Scam</div></div><div class="testi-amt">£95K Recovered</div></div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"My DeFi wallet was drained overnight. CipherTrace's team worked through the weekend — by Monday they'd identified the attacker and frozen assets on 3 exchanges. Remarkable."</p>
+      <div class="testi-author"><div class="testi-av">HK</div><div><div class="testi-name">Henrik K.</div><div class="testi-meta">Stockholm, Sweden · Exchange Hack</div></div><div class="testi-amt">€220K Recovered</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST PILLARS — WHITE -->
+<section id="trust" class="ws">
+  <div class="sec-hdr" style="text-align:center;max-width:580px;margin:0 auto 56px">
+    <div class="eyebrow">Why CipherTrace</div>
+    <h2 class="sec-title">Built on Accountability,<br>Not Just Claims</h2>
+  </div>
+  <div class="trust-grid">
+    <div class="trust-card"><div class="trust-icon">🔐</div><h4 class="trust-title">No-Win, No-Fee</h4><p class="trust-text">We only collect a success fee after funds are recovered. Zero upfront cost, zero risk to you.</p></div>
+    <div class="trust-card"><div class="trust-icon">🌐</div><h4 class="trust-title">Global Legal Network</h4><p class="trust-text">Licensed legal partners in 85+ jurisdictions with existing exchange cooperation agreements.</p></div>
+    <div class="trust-card"><div class="trust-icon">🧠</div><h4 class="trust-title">Blockchain Forensics</h4><p class="trust-text">Proprietary tracing tools that follow funds across chains, mixers, bridges, and OTC desks.</p></div>
+    <div class="trust-card"><div class="trust-icon">🛡️</div><h4 class="trust-title">Fully Regulated</h4><p class="trust-text">Operating under financial intelligence regulatory frameworks in the US, UK, and EU.</p></div>
+  </div>
+</section>
+
+<!-- CTA — DARK -->
+<section id="cta">
+  <div class="cta-content">
+    <div class="eyebrow" style="text-align:center">Get Started Today</div>
+    <h2 class="cta-title">Your Crypto Can<br>Still Be Recovered</h2>
+    <p class="cta-sub">The sooner you act, the higher the recovery rate. Contact us for a free, confidential case review — our forensic team responds within 24 hours.</p>
+    <div class="cta-actions">
+      <button class="btn-primary" onclick="openModal()">🔍 Free Case Review</button>
+      <button class="btn-secondary" onclick="openModal()">📋 Report Fraud Case</button>
+    </div>
+    <div class="cta-note"><span>✓</span> Confidential &nbsp;·&nbsp; <span>✓</span> No upfront fee &nbsp;·&nbsp; <span>✓</span> Response within 24 hours</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="nav-logo" style="text-decoration:none"><div class="logo-icon">⛓</div>CipherTrace</a>
+      <p>Blockchain Intelligence & Cryptocurrency Recovery. Trusted by 37,000+ clients in 85+ countries. A global leader in forensic asset recovery.</p>
+    </div>
+    <div class="footer-col"><h4>Services</h4><ul><li><a href="#">Romance Scam Recovery</a></li><li><a href="#">Investment Fraud</a></li><li><a href="#">DeFi & Rug Pulls</a></li><li><a href="#">Exchange Hacks</a></li><li><a href="#">Estate Fraud</a></li></ul></div>
+    <div class="footer-col"><h4>Company</h4><ul><li><a href="#">About Us</a></li><li><a href="#">Case Studies</a></li><li><a href="#">Press</a></li><li><a href="#">Careers</a></li><li><a href="#">Contact</a></li></ul></div>
+    <div class="footer-col"><h4>Legal</h4><ul><li><a href="#">Privacy Policy</a></li><li><a href="#">Terms of Service</a></li><li><a href="#">Regulatory Info</a></li><li><a href="#">Cookie Policy</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2026 CipherTrace Inc. All rights reserved. A Mastercard Company.</div>
+    <div class="footer-certs"><span class="cert">FCA Regulated</span><span class="cert">ISO 27001</span><span class="cert">FinCEN Registered</span></div>
+  </div>
+</footer>
+
+<!-- ══════════ CASE REPORT MODAL ══════════ -->
+<!--Start of Tawk.to Script-->
+<script type="text/javascript">
+var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+(function(){
+var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+s1.async=true;
+s1.src='https://embed.tawk.to/6a34dcf816fcef1d436fb372/1jrf7ubef';
+s1.charset='UTF-8';
+s1.setAttribute('crossorigin','*');
+s0.parentNode.insertBefore(s1,s0);
+})();
+</script>
+<!--End of Tawk.to Script-->
+
+<script>
+// Opens the tawk.to chat widget programmatically — used by all CTA buttons
+function openModal(){
+  if (window.Tawk_API && typeof Tawk_API.toggle === 'function') {
+    Tawk_API.toggle();
+    return;
+  }
+  // Widget script may still be loading (slow connection, or blocked in this preview).
+  // Retry for up to ~5 seconds before giving the user a manual fallback.
+  let attempts = 0;
+  const retry = setInterval(() => {
+    attempts++;
+    if (window.Tawk_API && typeof Tawk_API.toggle === 'function') {
+      clearInterval(retry);
+      Tawk_API.toggle();
+    } else if (attempts >= 10) {
+      clearInterval(retry);
+      alert('Live chat is taking longer than usual to load. Please check your internet connection and try again, or email us directly at support@ciphertrace.com');
+    }
+  }, 500);
+}
+</script>
+
+<script>
+/* ── CANVAS ANIMATION ── */
+const canvas=document.getElementById('hero-canvas'),ctx=canvas.getContext('2d');
+function resize(){canvas.width=canvas.offsetWidth;canvas.height=canvas.offsetHeight}
+resize();window.addEventListener('resize',resize);
+const nodes=Array.from({length:52},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,vx:(Math.random()-.5)*.42,vy:(Math.random()-.5)*.42,r:Math.random()*2.4+1}));
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
+    const dx=nodes[i].x-nodes[j].x,dy=nodes[i].y-nodes[j].y,d=Math.sqrt(dx*dx+dy*dy);
+    if(d<165){ctx.beginPath();ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);ctx.strokeStyle=`rgba(0,212,255,${(1-d/165)*.33})`;ctx.lineWidth=.75;ctx.stroke()}
+  }
+  nodes.forEach(n=>{
+    ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fillStyle='rgba(0,212,255,.6)';ctx.fill();
+    const g=ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r*4);g.addColorStop(0,'rgba(0,212,255,.18)');g.addColorStop(1,'rgba(0,212,255,0)');
+    ctx.beginPath();ctx.arc(n.x,n.y,n.r*4,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+    n.x+=n.vx;n.y+=n.vy;if(n.x<0||n.x>canvas.width)n.vx*=-1;if(n.y<0||n.y>canvas.height)n.vy*=-1;
+  });
+  requestAnimationFrame(draw);
+}
+draw();
+
+/* ── SCROLL REVEAL ── */
+const ro=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='translateY(0)'}}),{threshold:.08});
+document.querySelectorAll('.process-step,.svc-card,.testi-card,.trust-card,.story-card').forEach(el=>{el.style.opacity='0';el.style.transform='translateY(22px)';el.style.transition='opacity .6s ease,transform .6s ease';ro.observe(el)});
+
+/* ── STAT COUNTERS ── */
+function animCount(el,target,sfx){let s=0;const step=target/60;const t=setInterval(()=>{s+=step;if(s>=target){s=target;clearInterval(t)}el.textContent=Math.floor(s).toLocaleString()+sfx},24)}
+const sro=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){sro.unobserve(e.target);const vs=e.target.querySelectorAll('.stat-value');const data=[754,37000,99.8,72];const sfx=['M+','+','%','hrs'];vs.forEach((v,i)=>setTimeout(()=>animCount(v,data[i],sfx[i]),i*140))}}),{threshold:.5});
+const sb=document.querySelector('.stats-bar');if(sb)sro.observe(sb);
+
+</script>
+</body>
+</html>
